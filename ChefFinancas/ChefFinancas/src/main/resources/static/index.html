@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e8">
+  <title>ChefFinanças | Gestão financeira</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/logo-mark.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#inicio" aria-label="ChefFinanças, início">
+        <img class="brand-logo" src="img/logo.png" alt="ChefFinanças – Gestão gastronômica" width="638" height="468">
+      </a>
+      <p class="sidebar-label">MENU PRINCIPAL</p>
+      <nav class="sidebar-nav" aria-label="Navegação principal">
+        <button class="nav-link is-active" type="button" data-view="dashboard"><span aria-hidden="true">⌂</span> Visão geral</button>
+        <button class="nav-link" type="button" data-view="reports"><span aria-hidden="true">▤</span> Relatórios</button>
+        <button class="nav-link" type="button" data-view="clients"><span aria-hidden="true">♙</span> Clientes</button>
+      </nav>
+      <div class="sidebar-footer"><span class="status-dot"></span><span>Controle financeiro</span></div>
+    </aside>
+
+    <div class="page-frame">
+      <header class="topbar"><img class="topbar-logo" src="img/logo-mark.png" alt="ChefFinanças" width="256" height="256"><div class="today-label"><span class="status-dot"></span><span id="today-label"></span></div></header>
+      <main class="layout" id="inicio">
+        <section class="app-view is-active" id="dashboard-view">
+          <section class="intro">
+            <div><p class="eyebrow">SEU NEGÓCIO, EM DIA</p><h1>O caixa do dia.</h1><p class="intro-copy" id="dashboard-caption">Vendas e recebimentos na data selecionada.</p></div>
+            <div class="dashboard-controls">
+              <label class="date-picker" for="dashboard-date"><span>DATA DO CAIXA</span><input id="dashboard-date" type="date"></label>
+              <button class="secondary-button expense-button" id="open-expense-dialog" type="button"><span aria-hidden="true">−</span> Registrar saída</button>
+              <button class="primary-button" id="open-sale-dialog" type="button"><span aria-hidden="true">＋</span> Adicionar venda</button>
+            </div>
+          </section>
+
+          <section class="summary-grid cashflow-grid" aria-label="Saldo do caixa do dia">
+            <article class="summary-card total-card"><div class="summary-top"><span>Entradas do dia</span><span class="summary-icon">↗</span></div><strong id="total-received">R$ 0,00</strong><small>Pagamentos efetivados no dia, incluindo notas quitadas</small></article>
+            <article class="summary-card expense-card"><div class="summary-top"><span>Saídas do dia</span><span class="summary-icon">↘</span></div><strong id="total-expenses">R$ 0,00</strong><small>Despesas pagas no dia</small></article>
+            <article class="summary-card balance-card" id="balance-card"><div class="summary-top"><span>Saldo do dia</span><span class="summary-icon">=</span></div><strong id="day-balance">R$ 0,00</strong><small>Entradas menos saídas</small></article>
+          </section>
+          <section class="summary-grid method-grid" aria-label="Movimento do dia por forma de pagamento">
+            <article class="summary-card"><div class="summary-top"><span>Dinheiro</span><span class="method-symbol">R$</span></div><strong id="cash-total">R$ 0,00</strong><small id="cash-detail">Entradas em espécie</small></article>
+            <article class="summary-card"><div class="summary-top"><span>Pix</span><span class="method-symbol pix-symbol">✳</span></div><strong id="pix-total">R$ 0,00</strong><small id="pix-detail">Transferências recebidas</small></article>
+            <article class="summary-card"><div class="summary-top"><span>Cartão</span><span class="method-symbol card-symbol">▰</span></div><strong id="card-total">R$ 0,00</strong><small id="card-detail">Débito e crédito</small></article>
+          </section>
+
+          <section class="workspace-grid">
+            <section class="panel sales-panel"><div class="panel-heading"><div><p class="eyebrow">MOVIMENTO</p><h2>Vendas do dia</h2></div><span class="count-label" id="sales-count">0 vendas</span></div><p class="panel-description">Vendas na nota aparecem aqui, mas só entram no caixa no dia em que forem pagas.</p><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th>QUANT.</th><th>PAGAMENTO</th><th class="align-right">TOTAL</th><th class="action-column">AÇÕES</th></tr></thead><tbody id="sales-list"><tr><td class="empty-state" colspan="5">Nenhuma venda registrada ainda.</td></tr></tbody></table></div></section>
+            <aside class="panel debt-panel"><div class="panel-heading"><div><p class="eyebrow">ACOMPANHAMENTO</p><h2>Na nota</h2></div><span class="debt-total" id="debt-total">R$ 0,00</span></div><p class="panel-description">Saldo atual das compras feitas até a data selecionada.</p><div class="debt-list" id="debt-list"><p class="empty-state">Tudo em dia por aqui.</p></div></aside>
+          </section>
+          <section class="panel receipts-panel"><div class="panel-heading"><div><p class="eyebrow">ENTRADAS</p><h2>Recebimentos do dia</h2></div><span class="count-label" id="daily-receipts-count">0 recebimentos</span></div><div class="table-wrap"><table><thead><tr><th>DATA</th><th>CLIENTE</th><th>MEIO</th><th class="align-right">VALOR</th><th>ORIGEM</th></tr></thead><tbody id="daily-payments-list"><tr><td class="empty-state" colspan="5">Nenhum recebimento nesta data.</td></tr></tbody></table></div></section>
+          <section class="panel expenses-panel"><div class="panel-heading"><div><p class="eyebrow expense-eyebrow">SAÍDAS</p><h2>Saídas do dia</h2></div><span class="count-label" id="daily-expenses-count">0 saídas</span></div><div class="table-wrap"><table><thead><tr><th>DESCRIÇÃO</th><th>CATEGORIA</th><th>FORMA</th><th class="align-right">VALOR</th><th class="action-column">AÇÕES</th></tr></thead><tbody id="daily-expenses-list"><tr><td class="empty-state" colspan="5">Nenhuma saída nesta data.</td></tr></tbody></table></div></section>
+        </section>
+
+        <section class="app-view" id="reports-view" hidden>
+          <section class="intro report-intro"><div><p class="eyebrow">ANÁLISE FINANCEIRA</p><h1>Relatórios</h1><p class="intro-copy" id="report-caption">Vendas, recebimentos e saldos no período escolhido.</p></div>
+            <div class="report-controls"><div class="segmented-control" role="group" aria-label="Período do relatório"><button class="period-button is-active" type="button" data-period="day" aria-pressed="true">Dia</button><button class="period-button" type="button" data-period="week" aria-pressed="false">Semana</button><button class="period-button" type="button" data-period="month" aria-pressed="false">Mês</button></div><label class="date-picker" id="report-day-picker" for="report-date"><span>DATA DE REFERÊNCIA</span><input id="report-date" type="date"></label><label class="date-picker" id="report-month-picker" for="report-month" hidden><span>MÊS DO RELATÓRIO</span><input id="report-month" type="month"></label><label class="report-filter" for="report-method"><span>FORMA DE PAGAMENTO</span><select id="report-method"><option value="TODAS">Todas</option><option value="DINHEIRO">Dinheiro</option><option value="PIX">Pix</option><option value="CARTAO">Cartão</option><option value="A_PRAZO">Na nota</option></select></label><label class="report-filter" for="report-status"><span>SITUAÇÃO</span><select id="report-status"><option value="TODAS">Todas</option><option value="PAGA">Pagas</option><option value="ABERTA">Em aberto</option><option value="PARCIAL">Parcialmente pagas</option></select></label></div>
+          </section>
+          <section class="summary-grid report-summary" aria-label="Resumo financeiro do período">
+            <article class="summary-card"><div class="summary-top"><span>Total vendido no período</span><span class="method-symbol">R$</span></div><strong id="report-sales-total">R$ 0,00</strong><small>Valor dos pedidos registrados</small></article>
+            <article class="summary-card"><div class="summary-top"><span>Recebido no período</span><span class="method-symbol pix-symbol">↗</span></div><strong id="report-received-total">R$ 0,00</strong><small>Pagamentos por qualquer forma</small></article>
+            <article class="summary-card expense-card"><div class="summary-top"><span>Saídas no período</span><span class="summary-icon">↘</span></div><strong id="report-expenses-total">R$ 0,00</strong><small>Despesas pagas no período</small></article>
+            <article class="summary-card balance-card" id="report-balance-card"><div class="summary-top"><span>Saldo do período</span><span class="summary-icon">=</span></div><strong id="report-balance-total">R$ 0,00</strong><small>Recebido menos saídas</small></article>
+            <article class="summary-card total-card"><div class="summary-top"><span>Saldo atual em aberto</span><span class="summary-icon">…</span></div><strong id="report-outstanding-total">R$ 0,00</strong><small>Saldo que ainda falta receber</small></article>
+          </section>
+          <section class="panel report-table-panel note-sales-panel"><div class="panel-heading"><div><p class="eyebrow">CONTROLE DE FIADO</p><h2>Vendas lançadas na nota</h2><p class="panel-description">Todas as compras anotadas no período, pagas ou pendentes.</p></div><div class="note-period-total"><span id="report-note-count">0 compras</span><strong id="report-note-total">R$ 0,00</strong></div></div><div class="table-wrap"><table><thead><tr><th>DATA DA COMPRA</th><th>CLIENTE</th><th class="align-right">VALOR LANÇADO</th></tr></thead><tbody id="report-notes-list"><tr><td class="empty-state" colspan="3">Nenhuma compra na nota neste período.</td></tr></tbody></table></div></section>
+          <section class="panel report-table-panel"><div class="panel-heading"><div><p class="eyebrow">DETALHAMENTO</p><h2>Vendas do período</h2></div><span class="count-label" id="report-count">0 vendas</span></div><div class="table-wrap"><table><thead><tr><th>DATA</th><th>CLIENTE</th><th>FORMA</th><th class="align-right">TOTAL</th><th class="align-right">TOTAL JÁ PAGO</th><th class="align-right">SALDO ATUAL</th><th>SITUAÇÃO ATUAL</th></tr></thead><tbody id="report-sales-list"><tr><td class="empty-state" colspan="7">Nenhuma venda neste período.</td></tr></tbody></table></div></section>
+          <section class="panel report-table-panel receipts-panel"><div class="panel-heading"><div><p class="eyebrow">ENTRADAS</p><h2>Recebimentos do período</h2></div><span class="count-label" id="report-receipts-count">0 recebimentos</span></div><div class="table-wrap"><table><thead><tr><th>DATA DO PAGAMENTO</th><th>CLIENTE</th><th>MEIO</th><th class="align-right">VALOR</th><th>ORIGEM</th></tr></thead><tbody id="report-payments-list"><tr><td class="empty-state" colspan="5">Nenhum recebimento neste período.</td></tr></tbody></table></div></section>
+          <section class="panel report-table-panel expenses-panel"><div class="panel-heading"><div><p class="eyebrow expense-eyebrow">SAÍDAS</p><h2>Saídas do período</h2></div><div class="note-period-total expense-period-total"><span id="report-expenses-count">0 saídas</span><strong id="report-expenses-sum">R$ 0,00</strong></div></div><div class="table-wrap"><table><thead><tr><th>DATA</th><th>DESCRIÇÃO</th><th>CATEGORIA</th><th>FORMA</th><th class="align-right">VALOR</th></tr></thead><tbody id="report-expenses-list"><tr><td class="empty-state" colspan="5">Nenhuma saída neste período.</td></tr></tbody></table></div></section>
+        </section>
+
+        <section class="app-view" id="clients-view" hidden>
+          <section class="intro"><div><p class="eyebrow">RELACIONAMENTO</p><h1>Clientes</h1><p class="intro-copy">Clientes ficam salvos quando você registra uma venda.</p></div><label class="search-field"><span aria-hidden="true">⌕</span><input id="client-search" type="search" placeholder="Buscar cliente" autocomplete="off"></label></section>
+          <section class="panel clients-panel"><div class="panel-heading"><div><p class="eyebrow">CADASTRO</p><h2>Clientes registrados</h2></div><span class="count-label" id="clients-count">0 clientes</span></div><div class="table-wrap"><table><thead><tr><th>CLIENTE</th><th class="align-right">VENDAS</th><th class="align-right">TOTAL COMPRADO</th><th class="align-right">EM ABERTO</th></tr></thead><tbody id="clients-list"><tr><td class="empty-state" colspan="4">Nenhum cliente cadastrado ainda.</td></tr></tbody></table></div></section>
+        </section>
+
+        <footer><span>CHEFFINANÇAS</span><span>Feito para cuidar do seu corre.</span></footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="sale-dialog" class="sale-dialog">
+    <form id="sale-form">
+      <div class="dialog-heading"><div><p class="eyebrow">NOVA VENDA</p><h2>Registrar pedido</h2></div><button class="close-button" id="close-sale-dialog" type="button" aria-label="Fechar">×</button></div>
+      <div class="sale-fields">
+          <label class="field field-client">Nome do cliente<input name="cliente" list="client-options" placeholder="Ex.: Maria Oliveira" maxlength="100" autocomplete="off" required><datalist id="client-options"></datalist></label>
+          <label class="field">Data da venda<input name="dataVenda" type="date" required></label>
+      </div>
+      <div class="items-heading"><span>PRODUTOS DA VENDA</span><button class="add-item-button" id="add-sale-item" type="button">＋ Adicionar produto</button></div>
+      <div id="sale-items" class="sale-items"></div>
+      <div class="sale-extra-fields">
+        <label class="field">Taxa de entrega<input name="taxaEntrega" type="number" min="0" step="0.01" value="0"></label>
+        <label class="field">Forma de pagamento<select name="formaPagamento" required><option value="DINHEIRO">Dinheiro</option><option value="PIX">Pix</option><option value="CARTAO">Cartão</option><option value="A_PRAZO">Na nota</option></select></label>
+      </div>
+      <div class="form-footer"><p>Total do pedido <strong id="order-total">R$ 0,00</strong></p><button class="primary-button" type="submit"><span aria-hidden="true">＋</span> Adicionar venda</button></div>
+      <p class="form-message" id="form-message" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="payment-dialog" class="payment-dialog">
+    <form id="payment-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">RECEBER PAGAMENTO</p><h2 id="payment-title">Baixar valor</h2></div><button class="close-button" id="close-payment-dialog" type="button" aria-label="Fechar">×</button></div>
+      <p class="dialog-balance">Saldo em aberto: <strong id="payment-balance"></strong></p>
+      <input name="vendaId" type="hidden">
+      <label class="field">Data do pagamento<input name="dataPagamento" type="date" required></label>
+      <label class="field">Valor recebido<input name="valor" type="number" min="0.01" step="0.01" required></label>
+      <p class="payment-hint">Informe o valor pago agora. Se for parcial, o restante continuará na nota.</p>
+      <label class="field">Recebido em<select name="formaPagamento"><option value="DINHEIRO">Dinheiro</option><option value="PIX">Pix</option><option value="CARTAO">Cartão</option></select></label>
+      <button class="primary-button dialog-submit" type="submit">Confirmar recebimento</button>
+      <p class="form-message" id="payment-message" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="expense-dialog" class="payment-dialog expense-dialog">
+    <form id="expense-form">
+      <div class="dialog-heading"><div><p class="eyebrow expense-eyebrow">NOVA SAÍDA</p><h2>Registrar despesa</h2></div><button class="close-button" id="close-expense-dialog" type="button" aria-label="Fechar">×</button></div>
+      <label class="field">Descrição<input name="descricao" placeholder="Ex.: Compra de arroz e feijão" maxlength="180" autocomplete="off" required></label>
+      <div class="sale-extra-fields">
+        <label class="field">Categoria<select name="categoria" required><option value="INGREDIENTES">Ingredientes</option><option value="EMBALAGENS">Embalagens</option><option value="COMBUSTIVEL">Combustível / entregas</option><option value="CONTAS">Contas (gás, luz, água)</option><option value="EQUIPAMENTOS">Equipamentos e utensílios</option><option value="OUTROS">Outros</option></select></label>
+        <label class="field">Valor<input name="valor" type="number" min="0.01" step="0.01" placeholder="0,00" required></label>
+        <label class="field">Data da saída<input name="data" type="date" required></label>
+        <label class="field">Forma de pagamento<select name="formaPagamento"><option value="DINHEIRO">Dinheiro</option><option value="PIX">Pix</option><option value="CARTAO">Cartão</option><option value="">Não informada</option></select></label>
+      </div>
+      <p class="payment-hint">A saída é descontada do saldo do caixa na data informada.</p>
+      <button class="primary-button dialog-submit expense-submit" type="submit">Registrar saída</button>
+      <p class="form-message" id="expense-message" role="status"></p>
+    </form>
+  </dialog>
+  <script src="app.js" defer></script>
+</body>
+</html>
